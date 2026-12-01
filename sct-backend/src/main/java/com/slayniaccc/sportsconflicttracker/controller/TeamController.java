@@ -16,6 +16,8 @@ import com.slayniaccc.sportsconflicttracker.repository.*;
 import com.slayniaccc.sportsconflicttracker.service.FixtureMapper;
 import com.slayniaccc.sportsconflicttracker.service.TeamSyncService;
 import com.slayniaccc.sportsconflicttracker.service.FavoriteTeamResolver;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.slayniaccc.sportsconflicttracker.model.TeamDetailResponse;
 
@@ -57,7 +59,7 @@ public class TeamController{
         @PathVariable Long id,
         Authentication auth){
         TeamEntity team = teamRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Team not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
                 Long favoriteTeamId = favoriteTeamResolver.favoriteTeamId(auth);
 

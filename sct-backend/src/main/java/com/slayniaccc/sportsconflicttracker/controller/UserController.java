@@ -6,6 +6,8 @@ import com.slayniaccc.sportsconflicttracker.repository.AppUserRepository;
 import com.slayniaccc.sportsconflicttracker.repository.TeamRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -20,11 +22,13 @@ public class UserController{
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
     }
-
+private AppUserEntity currentUser(Authentication auth) {
+        return userRepository.findByEmail(auth.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
     @GetMapping
     public ResponseEntity<?> getMe(Authentication auth){
-        AppUserEntity user = userRepository.findByEmail(auth.getName())
-        .orElseThrow(() -> new RuntimeException("User not found"));
+              AppUserEntity user = currentUser(auth);
         return ResponseEntity.ok(Map.of(
             "id", user.getId(),
             "email", user.getEmail(),
@@ -35,14 +39,13 @@ public class UserController{
 
     @PutMapping("/favorite-team")
     public ResponseEntity<?> setFavoriteTeam(@RequestBody Map<String, Long> body, Authentication auth){
-        AppUserEntity user = userRepository.findByEmail(auth.getName())
-             .orElseThrow(() -> new RuntimeException("User not found"));
+        AppUserEntity user = currentUser(auth);
               Long teamId = body.get("teamId");
     if(teamId == null || teamId == 0){
         user.setFavoriteTeam(null);
     } else{
         TeamEntity team = teamRepository.findById(teamId)
-                .orElseThrow(() -> new RuntimeException("Team not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
                 user.setFavoriteTeam(team);
     }
    
