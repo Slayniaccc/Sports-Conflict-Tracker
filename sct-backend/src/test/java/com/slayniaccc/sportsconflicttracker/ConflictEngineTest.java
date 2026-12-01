@@ -101,12 +101,15 @@ void favoriteTeamAtHomeIsDescribed() {
     Team jazz = new Team(11L, "Utah Jazz", League.NBA, "29");
     Fixture f = new Fixture(1L, lakers, jazz, Instant.now(), false);
 
-    ConflictScore result = engine.evaluate(f, "14");
+    ConflictScore result = engine.evaluate(f, 10L);
 
     assertThat(result.score()).isEqualTo(20);
     assertThat(result.reasoning())
-        .contains("Your team Los Angeles Lakers is at home to Utah Jazz (+15)")
-        .contains("Home court for Los Angeles Lakers (+5)");
+      .contains("Your team Los Angeles Lakers is at home to Utah Jazz (+15)")
+     .contains("Home court for Los Angeles Lakers (+5)");
+
+
+     assertThat(result.factors()).extracting(Factor::label).contains("Your team is at home");
 }
 
 @Test
@@ -115,7 +118,7 @@ void favoriteTeamAwayIsDescribed() {
     Team jazz = new Team(11L, "Utah Jazz", League.NBA, "29");
     Fixture f = new Fixture(1L, jazz, lakers, Instant.now(), false);
 
-    ConflictScore result = engine.evaluate(f, "14");
+    ConflictScore result = engine.evaluate(f, 10L);
 
     assertThat(result.reasoning())
         .contains("Your team Los Angeles Lakers travels to Utah Jazz (+15)");
@@ -146,12 +149,26 @@ void factorsAreStructuredAndSortedBiggestFirst() {
     Team clippers = new Team(12L, "LA Clippers", League.NBA, "13");
     Fixture f = new Fixture(1L, clippers, lakers, Instant.now(), false);
 
-    ConflictScore result = engine.evaluate(f, "14");
+    ConflictScore result = engine.evaluate(f, 10L);
 
     assertThat(result.factors()).extracting(Factor::kind).containsExactly(
         Factor.Kind.RIVALRY, Factor.Kind.FAVORITE_TEAM, Factor.Kind.HOME);
     assertThat(result.factors().get(0).label()).isEqualTo("Battle of LA");
     assertThat(result.factors().get(1).label()).isEqualTo("Your team travels");
+}
+
+@Test
+void favoriteTeamIsMatchedByIdNotExternalId() {
+    // An NFL team that shares the Lakers' BALLDONTLIE external id "14"
+    Team lakers = new Team(10L, "Los Angeles Lakers", League.NBA, "14");
+    Team nflTeam = new Team(50L, "Some NFL Team", League.NFL, "14");
+    Team otherNflTeam = new Team(51L, "Other NFL Team", League.NFL, "15");
+    Fixture f = new Fixture(2L, nflTeam, otherNflTeam, Instant.now(), false);
+
+    ConflictScore result = engine.evaluate(f, lakers.id());
+
+    assertThat(result.factors()).extracting(Factor::kind)
+        .doesNotContain(Factor.Kind.FAVORITE_TEAM);
 }
 
 }

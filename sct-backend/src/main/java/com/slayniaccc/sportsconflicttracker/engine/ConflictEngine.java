@@ -24,12 +24,12 @@ public class ConflictEngine {
     return evaluate(fixture, null);
 }
 
-    public ConflictScore evaluate(Fixture fixture, String favoriteTeamExternalId) {
+    public ConflictScore evaluate(Fixture fixture, Long favoriteTeamId) {
         List<Factor> factors = new ArrayList<>();
         for(ImportanceRule rule: rules){
             rule.evaluate(fixture).ifPresent(factors::add);
         }
-        favoriteTeamFactor(fixture, favoriteTeamExternalId).ifPresent(factors::add);
+        favoriteTeamFactor(fixture, favoriteTeamId).ifPresent(factors::add);
 
 
         int total = factors.stream().mapToInt(Factor::points).sum();
@@ -49,15 +49,15 @@ public class ConflictEngine {
         return new ConflictScore(fixture, total, reasoning.isEmpty() ? "No significant factors." : reasoning, sorted);
     }
 
-    private Optional<Factor> favoriteTeamFactor(Fixture fixture, String favoriteId) {
-       if(favoriteId == null) return Optional.empty();
+    private Optional<Factor> favoriteTeamFactor(Fixture fixture, Long favoriteTeamId) {
+       if(favoriteTeamId == null) return Optional.empty();
         Team home = fixture.homeTeam();
         Team away = fixture.awayTeam();
 
-        if(favoriteId.equals(home.externalId())){
-            return Optional.of(new Factor(Factor.Kind.FAVORITE_TEAM, 15, "Your team is at home ", "Your team " + home.name() + " is at home to " + away.name()));
+        if(favoriteTeamId.equals(home.id())){
+            return Optional.of(new Factor(Factor.Kind.FAVORITE_TEAM, 15, "Your team is at home", "Your team " + home.name() + " is at home to " + away.name()));
         }
-         if (favoriteId.equals(away.externalId())) {
+         if (favoriteTeamId.equals(away.id())) {
             return Optional.of(new Factor(Factor.Kind.FAVORITE_TEAM, 15,
                 "Your team travels", "Your team " + away.name() + " travels to " + home.name()));
         }
