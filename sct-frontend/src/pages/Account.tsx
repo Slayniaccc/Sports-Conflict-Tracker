@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import TopBar from "../components/TopBar";
 import { useAuth } from "../contexts/useAuth";
+import FavoriteTeamPicker from "../components/FavoriteTeamPicker";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -42,7 +43,9 @@ export default function Account() {
           <Section title="Signed in as">
             <p className="truncate text-lg font-semibold">{user?.email}</p>
           </Section>
-
+<Section title="Favourite team">
+  <FavoriteTeamPicker />
+</Section>
           <Section title="Session">
             <p className="text-sm text-muted">Signing out removes your login from this browser.</p>
             <button

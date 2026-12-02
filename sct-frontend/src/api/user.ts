@@ -20,3 +20,13 @@ export async function getMe(): Promise<Me> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+
+/** Sets the signed-in user's favourite team. Pass null to clear it. */
+export async function setFavoriteTeam(teamId: number | null): Promise<void> {
+  const res = await apiFetch("/api/users/me/favorite-team", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ teamId }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
