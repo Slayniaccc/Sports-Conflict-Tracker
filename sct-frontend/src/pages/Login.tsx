@@ -1,9 +1,10 @@
 import {useState, type SubmitEvent} from 'react'
-import {useNavigate, Link} from "react-router";
+import {useNavigate,useSearchParams, Link} from "react-router";
 import {loginUser} from "../api/auth";
 import {useAuth} from "../contexts/useAuth"
 import AuthLayout from "../components/AuthLayout";
 import Field from "../components/Field";
+import {safeNext} from "../lib/redirect";
 
 
 export default function Login(){
@@ -12,6 +13,8 @@ export default function Login(){
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null)
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const next = safeNext(searchParams.get("next"))
     const{login} = useAuth();
 
     async function handleSubmit(e: SubmitEvent){
@@ -22,7 +25,7 @@ export default function Login(){
    try{
     const response = await loginUser(email, password);
   login(response.user, response.token)
-    navigate("/");
+    navigate(next, {replace:true});
    } catch (err){
      setError(err instanceof Error ? err.message : "Something went wrong");
       setLoading(false);

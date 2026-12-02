@@ -37,13 +37,17 @@ useEffect(() => {
                 <div className="ml-auto flex items-center gap-3">
                     {isLoggedIn ? (
                         <>
-                         <span
-                         aria-hidden="true"
-                         className="grid size-11 place-items-center rounded-full border border-line bg-raised text-[13px] font-bold">{initials}
-                         </span>
-                         <span className="hidden max-w-[180px] truncate text-sm text-muted md:inline" title={user?.email}>
-                            {user?.email}
-                         </span>
+                      <Link to="/account" aria-label="Your account" className="group flex items-center gap-3 rounded-full">
+  <span
+    aria-hidden="true"
+    className="grid size-11 place-items-center rounded-full border border-line bg-raised text-[13px] font-bold transition-colors group-hover:border-muted"
+  >
+    {initials}
+  </span>
+  <span className="hidden max-w-[180px] truncate text-sm text-muted transition-colors group-hover:text-ink md:inline">
+    {user?.email}
+  </span>
+</Link>
                          <button
                          type="button"
                          onClick={logout}
