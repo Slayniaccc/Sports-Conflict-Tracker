@@ -3,6 +3,7 @@ import type { User } from "../api/user";
 
 export interface AuthContextType {
   user: User | null;
+  sessionExpired: boolean;
   token: string | null;
   isLoggedIn: boolean;
   login: (user: User, token: string) => void;

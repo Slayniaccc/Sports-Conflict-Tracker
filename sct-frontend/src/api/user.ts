@@ -1,12 +1,11 @@
-import {API_URL, authHeaders} from "./config";
+import { apiFetch } from "./config";
 
-
-export interface User  {
-    id: number;
-    email: string;
-    is_Verified: boolean;
-    created_at: string;
-    updated_at: string;
+export interface User {
+  id: number;
+  email: string;
+  is_Verified: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Me {
@@ -16,9 +15,8 @@ export interface Me {
   favoriteTeamName: string;
 }
 
-export async function getMe(): Promise<Me>{
-const res = await fetch(`${API_URL}/api/users/me`, { headers: authHeaders() });
+export async function getMe(): Promise<Me> {
+  const res = await apiFetch("/api/users/me");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
-
