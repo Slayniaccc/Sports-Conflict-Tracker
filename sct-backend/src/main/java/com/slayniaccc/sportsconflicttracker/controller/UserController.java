@@ -1,5 +1,9 @@
 package com.slayniaccc.sportsconflicttracker.controller;
 
+
+import com.slayniaccc.sportsconflicttracker.dto.ChangePasswordRequest;
+import com.slayniaccc.sportsconflicttracker.service.AccountException;
+import com.slayniaccc.sportsconflicttracker.service.AccountService;
 import com.slayniaccc.sportsconflicttracker.entity.AppUserEntity;
 import com.slayniaccc.sportsconflicttracker.entity.TeamEntity;
 import com.slayniaccc.sportsconflicttracker.repository.AppUserRepository;
@@ -18,9 +22,11 @@ import java.util.Map;
 public class UserController{
     private final AppUserRepository userRepository;
     private final TeamRepository teamRepository;
-    public UserController(AppUserRepository userRepository, TeamRepository teamRepository){
+    private final AccountService accountService;
+    public UserController(AppUserRepository userRepository, TeamRepository teamRepository, AccountService accountService){
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
+        this.accountService = accountService;
     }
 private AppUserEntity currentUser(Authentication auth) {
         return userRepository.findByEmail(auth.getName())
@@ -53,4 +59,14 @@ private AppUserEntity currentUser(Authentication auth) {
                 return ResponseEntity.ok(Map.of("status", "success"));
     }
 
+        @PutMapping("/password")
+    public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request, Authentication auth) {
+        accountService.changePassword(currentUser(auth), request.currentPassword(), request.newPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(AccountException.class)
+    public ResponseEntity<Map<String, String>> handleAccountProblem(AccountException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
 }
