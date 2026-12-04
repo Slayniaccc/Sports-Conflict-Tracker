@@ -32,8 +32,6 @@ public AppUserController(AppUserRepository appUserRepository, PasswordEncoder pa
 
 @PostMapping("/api/users/register")
 public ResponseEntity<?> register(@RequestBody RegisterUserRequest request){
-    if(appUserRepository.findByEmail(request.email()).isPresent()){
-        return ResponseEntity.status(HttpStatus.CONFLICT);
             Optional<String> problem = PasswordPolicy.problem(request.password());
     if (problem.isPresent()) {
         return ResponseEntity.badRequest().body(Map.of("message", problem.get()));
@@ -43,7 +41,7 @@ public ResponseEntity<?> register(@RequestBody RegisterUserRequest request){
         return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(Map.of("message", "Email already registered"));
     }
-    }
+    
 AppUserEntity user = new AppUserEntity(); //
 user.setEmail(request.email());
 user.setPasswordHash(passwordEncoder.encode(request.password()));
