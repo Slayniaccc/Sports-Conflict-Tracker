@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import com.slayniaccc.sportsconflicttracker.service.PasswordPolicy;
 import java.time.Instant;
 import java.util.Map;
 
@@ -32,8 +33,16 @@ public AppUserController(AppUserRepository appUserRepository, PasswordEncoder pa
 @PostMapping("/api/users/register")
 public ResponseEntity<?> register(@RequestBody RegisterUserRequest request){
     if(appUserRepository.findByEmail(request.email()).isPresent()){
+        return ResponseEntity.status(HttpStatus.CONFLICT);
+            Optional<String> problem = PasswordPolicy.problem(request.password());
+    if (problem.isPresent()) {
+        return ResponseEntity.badRequest().body(Map.of("message", problem.get()));
+    }
+
+         if(appUserRepository.findByEmail(request.email()).isPresent()){
         return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(Map.of("message", "Email already registered"));
+    }
     }
 AppUserEntity user = new AppUserEntity(); //
 user.setEmail(request.email());
