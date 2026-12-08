@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import TopBar from "../components/TopBar";
 import { useAuth } from "../contexts/useAuth";
 import FavoriteTeamPicker from "../components/FavoriteTeamPicker";
+import ChangePasswordForm from "../components/ChangePasswordForm";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -46,6 +47,12 @@ export default function Account() {
 <Section title="Favourite team">
   <FavoriteTeamPicker />
 </Section>
+
+
+<Section title="Password">
+  <ChangePasswordForm />
+</Section>
+
           <Section title="Session">
             <p className="text-sm text-muted">Signing out removes your login from this browser.</p>
             <button

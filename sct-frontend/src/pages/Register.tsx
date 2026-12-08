@@ -39,7 +39,7 @@ setLoading(false)
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Field label="Email" type="email" autoComplete="email" required
           value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Password" type="password" autoComplete="new-password" required
+        <Field label="Password" type="password" autoComplete="new-password" required minLength={8}
           value={password} onChange={(e) => setPassword(e.target.value)} />
 
         {error && (
