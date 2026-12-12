@@ -33,6 +33,10 @@ public class AppUserEntity {
     @JoinColumn(name = "favorite_team_id")
     private TeamEntity favoriteTeam;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
+
     public AppUserEntity() {}
 
     public Long getId() { return id; }
@@ -48,4 +52,6 @@ public class AppUserEntity {
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
     public TeamEntity getFavoriteTeam() {return favoriteTeam;}
     public void setFavoriteTeam(TeamEntity favoriteTeam) {this.favoriteTeam = favoriteTeam;}
+      public int getTokenVersion() { return tokenVersion; }
+    public void bumpTokenVersion() { this.tokenVersion++; }
 }
