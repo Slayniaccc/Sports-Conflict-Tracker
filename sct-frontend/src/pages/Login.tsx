@@ -15,7 +15,7 @@ export default function Login(){
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const next = safeNext(searchParams.get("next"))
-    const{login} = useAuth();
+    const{login, sessionExpired} = useAuth();
 
     async function handleSubmit(e: SubmitEvent){
             e.preventDefault();
@@ -52,6 +52,12 @@ export default function Login(){
         <Field label="Password" type="password" autoComplete="current-password" required
           value={password} onChange={(e) => setPassword(e.target.value)} />
 
+
+{sessionExpired && !message && (
+  <p role="status" className="rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink-2">
+    Your session expired. Please sign in again.
+  </p>
+)}
         {message && (
           <p role="alert" className="rounded-xl border border-clash/40 bg-clash/10 px-3.5 py-2.5 text-sm text-clash">
             {message}

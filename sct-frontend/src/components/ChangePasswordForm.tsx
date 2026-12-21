@@ -1,10 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import Field from "./Field";
 import { changePassword } from "../api/user";
+import { useAuth } from "../contexts/useAuth";
+import { errorMessage } from "../lib/errorMessage";
 
 const MIN_LENGTH = 8;
 
 export default function ChangePasswordForm() {
+  const { user, login } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -28,16 +31,15 @@ export default function ChangePasswordForm() {
 
     setSaving(true);
     try {
-      await changePassword(current, next);
+     const token = await changePassword(current, next);
+     if (user) login(user, token);
       setCurrent("");
       setNext("");
       setConfirm("");
       setDone(true);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "";
-      setError(message && !message.startsWith("HTTP ") ? message : "Couldn't change your password. Try again.");
-    } finally {
-      setSaving(false);
+
+setError(errorMessage(err, "Couldn't change your password. Try again."));
     }
   }
 
@@ -65,7 +67,7 @@ export default function ChangePasswordForm() {
           {saving ? "Changing…" : "Change password"}
         </button>
         <p role="status" className="text-sm text-accent">
-          {done && "Password changed."}
+          {done && "Password changed. Other devices have been signed out."}
         </p>
       </div>
     </form>

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import {useState, type ReactNode } from "react";
+import DeleteAccountForm from "../components/DeleteAccountForm";
 import { Link, Navigate, useNavigate } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import TopBar from "../components/TopBar";
@@ -18,12 +19,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function Account() {
   const { isLoggedIn, user, logout } = useAuth();
   const navigate = useNavigate();
+  const [leaving,setLeaving] = useState(false);
 
-  if (!isLoggedIn) return <Navigate to="/login?next=/account" replace />;
+  if (!isLoggedIn) return <Navigate to={leaving ? "/" : "/login?next=/account"} replace />;
 
   function handleSignOut() {
-    navigate("/", { replace: true });
-    logout();
+   setLeaving(true);
+   logout();
   }
 
   return (
@@ -63,6 +65,12 @@ export default function Account() {
               Sign out
             </button>
           </Section>
+          <Section title="Danger zone">
+  <p className="mb-4 text-sm text-muted">
+    This permanently deletes your account and your favourite team. It can't be undone.
+  </p>
+  <DeleteAccountForm onDeleted={handleSignOut} />
+</Section>
         </div>
       </main>
     </div>

@@ -32,11 +32,25 @@ export async function setFavoriteTeam(teamId: number | null): Promise<void> {
 }
 
 
-export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+export async function changePassword(currentPassword: string, newPassword: string): Promise<string> {
   const res = await apiFetch("/api/users/me/password", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.message ?? `HTTP ${res.status}`);
+  }
+    const { token }: { token: string } = await res.json();
+  return token;
+}
+
+export async function deleteAccount(password: string): Promise<void> {
+  const res = await apiFetch("/api/users/me", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
