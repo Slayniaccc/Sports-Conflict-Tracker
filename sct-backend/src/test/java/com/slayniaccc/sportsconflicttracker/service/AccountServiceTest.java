@@ -62,4 +62,31 @@ class AccountServiceTest {
                 .hasMessage("New password must be different from your current one.");
         verify(repository, never()).save(any());
     }
+        @Test
+    void changingThePasswordBumpsTheTokenVersion() {
+        int before = user.getTokenVersion();
+        service.changePassword(user, "oldpassword", "newpassword");
+        assertThat(user.getTokenVersion()).isEqualTo(before + 1);
+    }
+
+    @Test
+    void deletesTheAccountWhenThePasswordIsRight() {
+        service.deleteAccount(user, "oldpassword");
+        verify(repository).delete(user);
+    }
+
+    @Test
+    void keepsTheAccountWhenThePasswordIsWrong() {
+        assertThatThrownBy(() -> service.deleteAccount(user, "wrongpassword"))
+                .isInstanceOf(AccountException.class)
+                .hasMessage("Password is incorrect.");
+        verify(repository, never()).delete(any());
+    }
+
+    @Test
+    void keepsTheAccountWhenNoPasswordIsGiven() {
+        assertThatThrownBy(() -> service.deleteAccount(user, null))
+                .isInstanceOf(AccountException.class);
+        verify(repository, never()).delete(any());
+    }
 }
