@@ -1,7 +1,9 @@
 package com.slayniaccc.sportsconflicttracker.controller;
 
-
+import com.slayniaccc.sportsconflicttracker.config.JwtUtil;
 import com.slayniaccc.sportsconflicttracker.dto.ChangePasswordRequest;
+import com.slayniaccc.sportsconflicttracker.dto.DeleteAccountRequest;
+import com.slayniaccc.sportsconflicttracker.dto.TokenResponse;
 import com.slayniaccc.sportsconflicttracker.service.AccountException;
 import com.slayniaccc.sportsconflicttracker.service.AccountService;
 import com.slayniaccc.sportsconflicttracker.entity.AppUserEntity;
@@ -23,10 +25,12 @@ public class UserController{
     private final AppUserRepository userRepository;
     private final TeamRepository teamRepository;
     private final AccountService accountService;
-    public UserController(AppUserRepository userRepository, TeamRepository teamRepository, AccountService accountService){
+    private final JwtUtil jwtUtil;
+    public UserController(AppUserRepository userRepository, TeamRepository teamRepository, AccountService accountService, JwtUtil jwtUtil){
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
         this.accountService = accountService;
+        this.jwtUtil = jwtUtil;
     }
 private AppUserEntity currentUser(Authentication auth) {
         return userRepository.findByEmail(auth.getName())
@@ -60,8 +64,16 @@ private AppUserEntity currentUser(Authentication auth) {
     }
 
         @PutMapping("/password")
-    public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request, Authentication auth) {
-        accountService.changePassword(currentUser(auth), request.currentPassword(), request.newPassword());
+    public ResponseEntity<TokenResponse> changePassword(@RequestBody ChangePasswordRequest request, Authentication auth) {
+        AppUserEntity user = currentUser(auth);
+        accountService.changePassword(user, request.currentPassword(), request.newPassword());
+        String token = jwtUtil.generateToken(user.getEmail(), user.getTokenVersion());
+        return ResponseEntity.ok(new TokenResponse(token));
+    }
+
+        @DeleteMapping
+    public ResponseEntity<Void> deleteAccount(@RequestBody DeleteAccountRequest request, Authentication auth) {
+        accountService.deleteAccount(currentUser(auth), request.password());
         return ResponseEntity.noContent().build();
     }
 

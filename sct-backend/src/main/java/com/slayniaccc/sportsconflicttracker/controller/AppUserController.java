@@ -66,7 +66,7 @@ if(!matches){
 }
 
  UserResponse response = new UserResponse(user.getId(), user.getEmail(), user.isVerified(), user.getCreatedAt(), user.getUpdatedAt());
- String token = jwtUtil.generateToken(user.getEmail());
+ String token = jwtUtil.generateToken(user.getEmail(), user.getTokenVersion());
  LoginResponse loginResponse = new LoginResponse(response, token);
     return ResponseEntity.ok(loginResponse);
 }
