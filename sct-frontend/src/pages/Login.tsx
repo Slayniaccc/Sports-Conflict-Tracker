@@ -1,9 +1,10 @@
 import {useState, type SubmitEvent} from 'react'
-import {useNavigate, Link} from "react-router";
+import {useNavigate,useSearchParams, Link} from "react-router";
 import {loginUser} from "../api/auth";
 import {useAuth} from "../contexts/useAuth"
 import AuthLayout from "../components/AuthLayout";
 import Field from "../components/Field";
+import {safeNext} from "../lib/redirect";
 
 
 export default function Login(){
@@ -12,7 +13,9 @@ export default function Login(){
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null)
     const navigate = useNavigate();
-    const{login} = useAuth();
+    const [searchParams] = useSearchParams();
+    const next = safeNext(searchParams.get("next"))
+    const{login, sessionExpired} = useAuth();
 
     async function handleSubmit(e: SubmitEvent){
             e.preventDefault();
@@ -22,7 +25,7 @@ export default function Login(){
    try{
     const response = await loginUser(email, password);
   login(response.user, response.token)
-    navigate("/");
+    navigate(next, {replace:true});
    } catch (err){
      setError(err instanceof Error ? err.message : "Something went wrong");
       setLoading(false);
@@ -49,6 +52,12 @@ export default function Login(){
         <Field label="Password" type="password" autoComplete="current-password" required
           value={password} onChange={(e) => setPassword(e.target.value)} />
 
+
+{sessionExpired && !message && (
+  <p role="status" className="rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink-2">
+    Your session expired. Please sign in again.
+  </p>
+)}
         {message && (
           <p role="alert" className="rounded-xl border border-clash/40 bg-clash/10 px-3.5 py-2.5 text-sm text-clash">
             {message}

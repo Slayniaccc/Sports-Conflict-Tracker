@@ -15,6 +15,9 @@ import com.slayniaccc.sportsconflicttracker.model.ConflictScore;
 import com.slayniaccc.sportsconflicttracker.repository.*;
 import com.slayniaccc.sportsconflicttracker.service.FixtureMapper;
 import com.slayniaccc.sportsconflicttracker.service.TeamSyncService;
+import com.slayniaccc.sportsconflicttracker.service.FavoriteTeamResolver;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.slayniaccc.sportsconflicttracker.model.TeamDetailResponse;
 
@@ -26,7 +29,7 @@ public class TeamController{
     private final FixtureRepository fixtureRepository;
         private final TeamSyncService teamSyncService;
         private final ConflictEngine conflictEngine;
-        private final AppUserRepository userRepository;
+     private final FavoriteTeamResolver favoriteTeamResolver;
         private final FixtureMapper fixtureMapper;
 
           @Value("${balldontlie.api-key}")
@@ -37,11 +40,11 @@ public class TeamController{
 
 
     public TeamController(TeamRepository teamRepository,  TeamSyncService teamSyncService, 
-        ConflictEngine conflictEngine, FixtureMapper fixtureMapper, AppUserRepository userRepository, FixtureRepository fixtureRepository
+        ConflictEngine conflictEngine, FixtureMapper fixtureMapper, FavoriteTeamResolver favoriteTeamResolver, FixtureRepository fixtureRepository
     ){
         this.conflictEngine = conflictEngine;
         this.fixtureMapper = fixtureMapper;
-        this.userRepository = userRepository;
+       this.favoriteTeamResolver = favoriteTeamResolver;
         this.fixtureRepository = fixtureRepository;
         this.teamRepository = teamRepository;
             this.teamSyncService = teamSyncService;
@@ -56,20 +59,14 @@ public class TeamController{
         @PathVariable Long id,
         Authentication auth){
         TeamEntity team = teamRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Team not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        String favExternalId = null;
-        if(auth != null){
-            favExternalId = userRepository.findByEmail(auth.getName())
-            .map(u -> u.getFavoriteTeam() != null ? u.getFavoriteTeam().getExternalId() : null)
-            .orElse(null);
-        }
-        final String finalFavId = favExternalId;
+                Long favoriteTeamId = favoriteTeamResolver.favoriteTeamId(auth);
 
         List<FixtureEntity> fixtures = fixtureRepository.findAllByTeamId(id);
         List<ConflictScore> scoredFixtures = fixtures.stream()
         .map(entity -> fixtureMapper.toDomain(entity))
-        .map(f -> conflictEngine.evaluate(f, finalFavId))
+        .map(f -> conflictEngine.evaluate(f, favoriteTeamId))
         .toList();
 
         return ResponseEntity.ok(new TeamDetailResponse(

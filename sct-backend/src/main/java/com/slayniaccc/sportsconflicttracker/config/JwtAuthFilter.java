@@ -1,4 +1,8 @@
 package com.slayniaccc.sportsconflicttracker.config;
+
+import com.slayniaccc.sportsconflicttracker.entity.AppUserEntity;
+import com.slayniaccc.sportsconflicttracker.repository.AppUserRepository;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,13 +14,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Optional;
+
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+     private final AppUserRepository userRepository;
 
-    public JwtAuthFilter(JwtUtil jwtUtil) {
+    public JwtAuthFilter(JwtUtil jwtUtil, AppUserRepository userRepository) {
         this.jwtUtil = jwtUtil;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -28,9 +36,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
-                String email = jwtUtil.extractEmail(token); 
-                var authToken = new UsernamePasswordAuthenticationToken(email, null, Collections.emptyList()); // req is authenticated as email
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                Claims claims = jwtUtil.parseClaims(token);
+                String email = claims.getSubject();
+             Integer tokenVersion = claims.get("ver", Integer.class);
+              Optional<AppUserEntity> user = userRepository.findByEmail(email);
+                if (user.isPresent() && tokenVersion != null && tokenVersion == user.get().getTokenVersion()) {
+                    var authToken = new UsernamePasswordAuthenticationToken(email, null, Collections.emptyList());
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
             } catch (Exception e) {
                 // invalid/expired token — leave unauthenticated, security config decides what happens next
             }
