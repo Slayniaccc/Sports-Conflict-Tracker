@@ -19,17 +19,20 @@ Planned work, known technical debt, and design proposals for Sports Conflict Tra
 
 ## Current Focus (in order)
 
-1. [ ] **Account page**: favourite team picker (`GET /api/teams`, `PUT /api/users/me/favorite-team`), sign out,
+1. [x] **Account page**: favourite team picker (`GET /api/teams`, `PUT /api/users/me/favorite-team`), sign out,
        and automatic sign-out when the token expires or the API returns 401
-2. [ ] **Scores and results**: store home/away scores and match status; a small refresh sync for recent and live games,
+2. [ ] **Security fixes** (`fix/security`): see Security below
+3. [ ] **Scores and results**: store home/away scores and match status; a small refresh sync for recent and live games,
        separate from the season sync
-3. [ ] **Form and momentum**: last-five results and streaks, computed from stored results; a `FormRule`
-4. [ ] **Standings and stakes**: league position (computed, or Football-Data standings for EPL); a `StakeRule`
+4. [ ] **Design revamp**: restyle the account page and polish every screen, after scores so results are designed in
+5. [ ] **Deployment**: see Phase 7
+6. [ ] **Form and momentum**: last-five results and streaks, computed from stored results; a `FormRule`
+7. [ ] **Standings and stakes**: league position (computed, or Football-Data standings for EPL); a `StakeRule`
        for title races, top four and relegation. Replaces the playoff flag nothing sets today
-5. [ ] **Player rivalries**: hand-curated table plus player stats; check each provider's free tier first
-6. [ ] **Richer reasoning**: templates from the new factors; optionally an AI rewrite of true facts only,
+8. [ ] **Player rivalries**: hand-curated table plus player stats; check each provider's free tier first
+9. [ ] **Richer reasoning**: templates from the new factors; optionally an AI rewrite of true facts only,
        generated server-side, cached, with a template fallback
-7. [ ] **Post-MVP**: user-defined rule weightings (new table, migration, settings UI)
+10. [ ] **Post-MVP**: user-defined rule weightings (new table, migration, settings UI)
 
 ## Frontend Roadmap
 
@@ -53,8 +56,8 @@ Planned work, known technical debt, and design proposals for Sports Conflict Tra
 
 - [x] Login screen (`POST /api/users/login`, JWT persistence)
 - [x] Register screen (`POST /api/users/register`)
-- [x] `Authorization` header injection (`authHeaders()` in `api/config.ts`)
-- [ ] Auth guards for protected routes
+- [x] `Authorization` header injection (`apiFetch()` in `api/config.ts`)
+- [x] Auth guards for protected routes
 
 ### Phase 4: Core Views
 
@@ -68,7 +71,7 @@ Planned work, known technical debt, and design proposals for Sports Conflict Tra
 ### Phase 5: Team Preferences
 
 - [x] Favourite team in the backend (`PUT /api/users/me/favorite-team`, +15 scoring bonus)
-- [ ] Team selection interface (`GET /api/teams`) on a profile page
+- [x] Team selection interface (`GET /api/teams`) on a profile page
 - [ ] Follow/unfollow team actions
 - [ ] Personalised fixture feed filtered by followed teams
 - [x] Clash visualization for overlapping match times
@@ -112,6 +115,16 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 
 ## Backend Maintenance & Technical Debt
 
+### Security (next branch: `fix/security`)
+
+- [ ] Protect the sync endpoints, which anyone can call today
+- [ ] Rate-limit login, register, password change and account deletion
+- [ ] Trim, lowercase and validate emails
+- [ ] Return 401, not 500, when login has no password
+- [ ] Catch only `JwtException` in `JwtAuthFilter`
+- [ ] Check the length of `JWT_SECRET` at startup
+- [ ] Bind Postgres to 127.0.0.1 and turn off debug logging
+
 ### Refactoring
 
 - [ ] Extract `TeamService` from `TeamController` (constructor has 8 parameters)
@@ -146,9 +159,9 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 - [ ] Disable `spring.jpa.open-in-view`
 - [ ] Disable `spring.jpa.show-sql` for production profiles
 - [ ] Implement `equals`/`hashCode` for `TeamEntity` and `AppUserEntity`
-- [ ] Clean up redundant root-level `src/` directory
-- [ ] Return 404 instead of `RuntimeException` (500) for missing teams and users
-- [ ] Favourite-team check compares `externalId` only; include league (NBA/NFL ids can collide)
+- [x] Clean up redundant root-level `src/` directory
+- [x] Return 404 instead of `RuntimeException` (500) for missing teams and users
+- [x] Favourite-team check compares `externalId` only; include league (NBA/NFL ids can collide)
 - [ ] Add endpoints for NFL and MLB team sync (service methods exist, only tests call them)
 - [ ] Remove or use `UserFollowedTeamEntity` (not referenced by app code)
 - [ ] Turn off Spring Security DEBUG logging outside development
