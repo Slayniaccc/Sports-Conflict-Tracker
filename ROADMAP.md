@@ -133,7 +133,7 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 
 ### Security (next branch: `fix/security`)
 
-- [ ] Protect the sync endpoints, which anyone can call today
+- [x] Protect the sync endpoints, which anyone can call today
 - [ ] Rate-limit login, register, password change and account deletion
 - [ ] Trim, lowercase and validate emails
 - [ ] Return 401, not 500, when login has no password
@@ -155,7 +155,7 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 - [ ] Transactional test wrappers
 - [x] Test environment config (`src/test/resources/application-test.yml`)
 - [ ] Reload rivalries without a restart (`feat/rivalry-reload`: atomic map swap plus scheduled refresh)
-- [ ] Re-enable a between-page delay for BALLDONTLIE syncs (`INTER_PAGE_DELAY_MS` is 0)
+- [x] Re-enable a between-page delay for BALLDONTLIE syncs (`INTER_PAGE_DELAY_MS` is 0)
 - [ ] Cross-league integrity tests
 
 ### Schema & Data Access
