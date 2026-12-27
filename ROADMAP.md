@@ -34,6 +34,22 @@ Planned work, known technical debt, and design proposals for Sports Conflict Tra
        generated server-side, cached, with a template fallback
 10. [ ] **Post-MVP**: user-defined rule weightings (new table, migration, settings UI)
 
+## Data Plan
+
+The official APIs decide which games exist. ESPN's unofficial feed adds extra detail to them.
+Each source sits behind an interface, and everything is saved to the database.
+
+- [ ] Final scores (official APIs, ESPN as fallback)
+- [ ] Live scores (ESPN)
+- [ ] Playoff games switch on the existing playoff rule
+- [ ] "Switch now" when a live game is close
+- [ ] Tables: ESPN for NBA, NFL and MLB; football-data.org for EPL
+- [ ] Team colours
+- [ ] After launch: injuries
+- [ ] After launch: win probability and play-by-play chart
+- [ ] After launch: player stats
+- [ ] Check ESPN's terms before deploying
+
 ## Frontend Roadmap
 
 ### Phase 1: UI/UX Design
