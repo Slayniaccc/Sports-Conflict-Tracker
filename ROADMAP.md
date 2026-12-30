@@ -134,12 +134,15 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 ### Security (next branch: `fix/security`)
 
 - [x] Protect the sync endpoints, which anyone can call today
+- [x] Trim, lowercase and validate emails
+- [x] Return 401, not 500, when login has no password
+- [x] Catch only `JwtException` in `JwtAuthFilter`
+- [x] Check the length of `JWT_SECRET` at startup
+- [x] Bind Postgres to 127.0.0.1 and turn off debug logging
 - [ ] Rate-limit login, register, password change and account deletion
-- [ ] Trim, lowercase and validate emails
-- [ ] Return 401, not 500, when login has no password
-- [ ] Catch only `JwtException` in `JwtAuthFilter`
-- [ ] Check the length of `JWT_SECRET` at startup
-- [ ] Bind Postgres to 127.0.0.1 and turn off debug logging
+- [ ] Review `SecurityConfig` `permitAll` rules: confirm nothing else leaks
+- [ ] API key rotation and `.env` verification
+- [ ] Give the Postgres container a named volume, so `docker compose down` can't lose data
 
 ### Refactoring
 
@@ -164,23 +167,18 @@ thin-bordered panels, uppercase tracked labels, mono numerals.
 - [ ] Resolve N+1 queries on fixture reads (`JOIN FETCH` / `@EntityGraph`). Confirmed in `show-sql`
       logs: one fixture query, then one team query per team
 
-### Security
 
-- [ ] Review `SecurityConfig` `permitAll` rules: `/api/fixtures/scored/**` and `GET /api/teams/**`
-      are now public on purpose (logged-out users get base scores), confirm nothing else leaks
-- [ ] API key rotation and `.env` verification
 
 ### Code Quality
 
-- [ ] Disable `spring.jpa.open-in-view`
-- [ ] Disable `spring.jpa.show-sql` for production profiles
-- [ ] Implement `equals`/`hashCode` for `TeamEntity` and `AppUserEntity`
+- [x] Disable `spring.jpa.open-in-view`
 - [x] Clean up redundant root-level `src/` directory
 - [x] Return 404 instead of `RuntimeException` (500) for missing teams and users
 - [x] Favourite-team check compares `externalId` only; include league (NBA/NFL ids can collide)
-- [ ] Add endpoints for NFL and MLB team sync (service methods exist, only tests call them)
+- [x] Turn off Spring Security DEBUG logging outside development
 - [ ] Remove or use `UserFollowedTeamEntity` (not referenced by app code)
-- [ ] Turn off Spring Security DEBUG logging outside development
+- [ ] Disable `spring.jpa.show-sql` for production profiles
+- [ ] Implement `equals`/`hashCode` for `TeamEntity` and `AppUserEntity`
 
 ## Proposed Design: Stake Model
 
