@@ -4,6 +4,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import jakarta.annotation.PostConstruct;
+import java.nio.charset.StandardCharsets;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -14,8 +16,14 @@ public class JwtUtil {
     @Value("${jwt.secret}")
     private String secret;
 
+    @PostConstruct
+    void checkSecret(){
+        if(secret.getBytes(StandardCharsets.UTF_8).length < 32){
+            throw new IllegalStateException("JWT_SECRET must be at least 32 bytes long");
+        }
+    }
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     } //converts secret string into HMAC signing key
 
     public String generateToken(String email, int tokenVersion) {
