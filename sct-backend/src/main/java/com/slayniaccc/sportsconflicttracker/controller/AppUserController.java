@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.slayniaccc.sportsconflicttracker.service.PasswordPolicy;
 import java.time.Instant;
 import java.util.Map;
+import com.slayniaccc.sportsconflicttracker.service.EmailPolicy;
 
 @RestController
 public class AppUserController{
@@ -32,18 +33,20 @@ public AppUserController(AppUserRepository appUserRepository, PasswordEncoder pa
 
 @PostMapping("/api/users/register")
 public ResponseEntity<?> register(@RequestBody RegisterUserRequest request){
-            Optional<String> problem = PasswordPolicy.problem(request.password());
+    String email = EmailPolicy.clean(request.email());
+    Optional<String> problem = EmailPolicy.problem(email)
+            .or(() -> PasswordPolicy.problem(request.password()));
     if (problem.isPresent()) {
         return ResponseEntity.badRequest().body(Map.of("message", problem.get()));
     }
 
-         if(appUserRepository.findByEmail(request.email()).isPresent()){
+         if(appUserRepository.findByEmail(email).isPresent()){
         return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(Map.of("message", "Email already registered"));
     }
     
 AppUserEntity user = new AppUserEntity(); //
-user.setEmail(request.email());
+user.setEmail(email);
 user.setPasswordHash(passwordEncoder.encode(request.password()));
 user.setCreatedAt(Instant.now());
 user.setUpdatedAt(Instant.now());
@@ -54,13 +57,13 @@ return ResponseEntity.ok(new UserResponse(user.getId(), user.getEmail(), user.is
 
 @PostMapping("/api/users/login")
 public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest logged){
-    Optional<AppUserEntity> foundUser = appUserRepository.findByEmail(logged.email());
+    Optional<AppUserEntity> foundUser = appUserRepository.findByEmail(EmailPolicy.clean(logged.email()));
 if(foundUser.isEmpty()){
 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 }
    AppUserEntity user = foundUser.get();
 
-   boolean matches = passwordEncoder.matches(logged.password(), user.getPasswordHash());
+   boolean matches = logged.password() != null && passwordEncoder.matches(logged.password(), user.getPasswordHash());
 if(!matches){
      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 }
