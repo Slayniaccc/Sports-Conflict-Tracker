@@ -14,7 +14,8 @@ public class BallDontLieClient {
     private static final int PER_PAGE = 100;
 
     private static final int MAX_PAGES = 200;
-      private static final long INTER_PAGE_DELAY_MS = 0;
+      private static final long  MIN_GAP_MS = 13_000;
+      private long lastRequestAt = 0;
 
     private final RestClient restClient;
 
@@ -30,6 +31,18 @@ public class BallDontLieClient {
             .build();
     }
 
+         private synchronized void waitForTurn() {
+    long wait = lastRequestAt + MIN_GAP_MS - System.currentTimeMillis();
+    if (wait > 0) {
+        try {
+            Thread.sleep(wait);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BallDontLieException("Interrupted while waiting to call BALLDONTLIE");
+        }
+    }
+    lastRequestAt = System.currentTimeMillis();
+}
  
     public <T, R> List<T> fetchAll(
             String apiKey,
@@ -61,6 +74,10 @@ public class BallDontLieClient {
             // currentCursor is captured as a final local so the lambda can use it;
             // the outer `cursor` variable is reassigned each iteration.
             final Integer currentCursor = cursor;
+            waitForTurn();
+
+//only one thread can use the method at a time
+   
             R response = restClient.get()
                 .uri(uriBuilder -> {
                     var b = uriBuilder.path(basePath)
@@ -96,19 +113,10 @@ public class BallDontLieClient {
                 break;
             }
 
-     //throttle for when another page comes.   
-         if(INTER_PAGE_DELAY_MS > 0){
-        try {
-                Thread.sleep(INTER_PAGE_DELAY_MS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-         }
-        
-            
-        }
+
+  
     cursor = next;
-    }
+        }
    return all;
     }
    

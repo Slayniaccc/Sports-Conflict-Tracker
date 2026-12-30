@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.jsonwebtoken.JwtException;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Optional;
@@ -44,7 +45,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     var authToken = new UsernamePasswordAuthenticationToken(email, null, Collections.emptyList());
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
-            } catch (Exception e) {
+            } catch (JwtException | IllegalArgumentException e) {
                 // invalid/expired token — leave unauthenticated, security config decides what happens next
             }
         }

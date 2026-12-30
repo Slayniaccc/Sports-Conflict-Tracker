@@ -71,6 +71,9 @@ docker compose up -d postgres
 # 3. Run the backend (loads .env; Flyway migrations apply on startup)
 ./scripts/run-backend.sh
 
+#    First run: fill the database with games (about 10 minutes)
+#    SYNC_ON_STARTUP=true ./scripts/run-backend.sh
+
 # 4. Run the frontend (in a second terminal)
 cd sct-frontend && npm install && npm run dev    # http://localhost:5173
 ```
